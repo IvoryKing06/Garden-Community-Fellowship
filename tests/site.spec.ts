@@ -56,7 +56,7 @@ test("Connect and Watch only include approved services", async ({ page }) => {
   await page.goto("/connect");
   await expect(page.getByRole("link", { name: /Donations/ })).toHaveAttribute("href", /forms\.ministryforms\.net/);
   await expect(page.getByRole("link", { name: /Write to us/ })).toHaveAttribute("href", "mailto:gcf.online.studios@gmail.com");
-  await expect(page.getByRole("link", { name: /YouTube/ })).toHaveAttribute("href", "https://www.youtube.com/@gardencommunityfellowshipg7681");
+  await expect(page.locator(".connection-list").getByRole("link", { name: /YouTube/ })).toHaveAttribute("href", "https://www.youtube.com/@gardencommunityfellowshipg7681");
   await expect(page.locator("body")).not.toContainText(/discord|twitch|spotify|plan (?:a|your) visit/i);
   await page.goto("/watch");
   await expect(page.getByRole("link", { name: /Open YouTube/ })).toHaveAttribute("href", "https://www.youtube.com/@gardencommunityfellowshipg7681");
