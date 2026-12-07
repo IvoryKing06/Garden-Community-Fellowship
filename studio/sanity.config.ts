@@ -16,8 +16,6 @@ export default defineConfig({
     singletons: [
       "announcementsPage",
       "gatheringsPage",
-      "ministriesPage",
-      "participationPage",
     ],
   },
   plugins: [structureTool()],

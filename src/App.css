@@ -1341,24 +1341,26 @@ footer .eyebrow {
   position: relative;
   min-width: 0;
 }
-.welcome-art::before {
-  content: "";
-  position: absolute;
-  inset: -65px -100px;
-  background: radial-gradient(ellipse, #c8ad732e, transparent 70%);
-  pointer-events: none;
-}
+/* Preserve the actual church wordmark while removing the photograph behind it.
+   The alpha mask is traced from the approved Starting Soon slide. */
 .welcome-art .official-banner {
   width: 100%;
   padding: 0;
-  position: relative;
-  border: 5px solid #fff9ed;
-  box-shadow: 0 10px 32px #3e2b1b30;
+  border: 0;
+  box-shadow: none;
+  background: none;
 }
 .welcome-art .official-banner img {
+  display: block;
   width: 100%;
   height: auto;
   object-fit: contain;
+  -webkit-mask-image: url("/uploads/gcf-current-logo-mask.png");
+  mask-image: url("/uploads/gcf-current-logo-mask.png");
+  -webkit-mask-size: 100% 100%;
+  mask-size: 100% 100%;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
 }
 
 .home-highlights {
@@ -1414,7 +1416,7 @@ footer .eyebrow {
 }
 .home-columns {
   display: grid;
-  grid-template-columns: 1.06fr 1.14fr 0.95fr;
+  grid-template-columns: 1.14fr 0.95fr;
   align-items: start;
   gap: 28px;
   padding-block: 38px 48px;

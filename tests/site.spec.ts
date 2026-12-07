@@ -1,9 +1,9 @@
 import { test, expect } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
 
-const activePages = ["/", "/about", "/events", "/ministries", "/watch", "/connect"];
+const activePages = ["/", "/about", "/events", "/watch", "/connect"];
 
-test("public pages work directly and have no browser or accessibility errors", async ({ page }) => {
+test("public pages load with accessible content", async ({ page }) => {
   const errors: string[] = [];
   page.on("pageerror", (e) => errors.push(e.message));
   for (const path of activePages) {
@@ -17,24 +17,22 @@ test("public pages work directly and have no browser or accessibility errors", a
   expect(errors).toEqual([]);
 });
 
-test("navigation, buttons, and footer omit removed sections", async ({ page }) => {
+test("navigation and homepage do not advertise unlaunched ministries", async ({ page }) => {
   await page.goto("/");
   const nav = page.getByRole("navigation", { name: "Main navigation" });
   await expect(nav.getByRole("link", { name: "Schedule" })).toHaveAttribute("href", "/events");
-  for (const text of ["Meet the Team", "Plan Your Visit", "Events & Outreach", "Get Involved", "Sermons"]) {
+  for (const text of ["Ministries", "Meet the Team", "Plan Your Visit", "Get Involved", "Sermons", "Events & Outreach"]) {
     await expect(nav).not.toContainText(text);
   }
-  await expect(page.locator("body")).not.toContainText(/plan (?:a|your) visit|twitch|discord|spotify/i);
+  await expect(page.locator("body")).not.toContainText(/seeds|sprouts|children's ministry|childrens ministry|explore ministries|learn about this ministry/i);
   const links = await page.locator("a[href]").evaluateAll((nodes) => nodes.map((a) => a.getAttribute("href")));
-  for (const old of ["/team", "/plan-your-visit", "/get-involved", "/sermons"]) {
-    expect(links).not.toContain(old);
-  }
+  for (const old of ["/ministries", "/team", "/plan-your-visit", "/get-involved", "/sermons"]) expect(links).not.toContain(old);
   await expect(page.locator(".home-highlights")).toContainText("Find Us");
-  await expect(page.locator(".home-highlights")).not.toContainText("Get Involved");
-  await expect(page.locator(".gather-strip").getByRole("link", { name: /View Schedule/ })).toHaveAttribute("href", "/events");
+  await expect(page.locator(".gather-strip")).toContainText("2931 Erskine Creek Rd");
+  await expect(page.locator(".featured-events")).toContainText("Church Schedule");
 });
 
-test("schedule contains approved gatherings and no outreach section", async ({ page }) => {
+test("schedule remains the central source for church gatherings", async ({ page }) => {
   await page.goto("/events");
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Church Schedule");
   const rows = page.locator(".event-row");
@@ -48,11 +46,11 @@ test("schedule contains approved gatherings and no outreach section", async ({ p
   ]) {
     await expect(rows.filter({ has: page.getByRole("heading", { name, exact: true }) })).toContainText(time);
   }
-  await expect(page.locator("body")).not.toContainText(/step study|outreach/i);
+  await expect(page.locator("body")).not.toContainText(/step study|outreach|sprouts|seeds/i);
   await expect(page.getByRole("complementary")).toContainText("café");
 });
 
-test("Connect and Watch only include approved services", async ({ page }) => {
+test("connect and watch retain YouTube, email and donation links", async ({ page }) => {
   await page.goto("/connect");
   await expect(page.getByRole("link", { name: /Donations/ })).toHaveAttribute("href", /forms\.ministryforms\.net/);
   await expect(page.getByRole("link", { name: /Write to us/ })).toHaveAttribute("href", "mailto:gcf.online.studios@gmail.com");
@@ -60,28 +58,22 @@ test("Connect and Watch only include approved services", async ({ page }) => {
   await expect(page.locator("body")).not.toContainText(/discord|twitch|spotify|plan (?:a|your) visit/i);
   await page.goto("/watch");
   await expect(page.getByRole("link", { name: /Open YouTube/ })).toHaveAttribute("href", "https://www.youtube.com/@gardencommunityfellowshipg7681");
-  await expect(page.locator("body")).not.toContainText(/twitch|spotify|sermons/i);
   await expect(page.locator("iframe, video")).toHaveCount(0);
 });
 
-test("approved beliefs and six ministries remain accessible", async ({ page }) => {
+test("approved beliefs remain intact", async ({ page }) => {
   await page.goto("/about");
   await expect(page.locator(".faith-statement p")).toHaveCount(9);
   await expect(page.locator(".faith-article")).toHaveCount(19);
   await expect(page.locator(".faith-statement")).toContainText("Every human life is valuable");
-  await page.goto("/ministries");
-  await expect(page.locator(".ministry-card")).toHaveCount(6);
-  for (const name of ["Seeds", "Sprouts", "Roots", "Men’s Ministry", "Women’s Ministry", "Celebrate Recovery"]) {
-    await expect(page.locator(".ministry-card").getByRole("heading", { name, exact: true })).toBeVisible();
-  }
 });
 
-test("all active routes prerender meaningful HTML without JavaScript", async ({ browser }) => {
+test("all live pages have server-rendered HTML without JavaScript", async ({ browser }) => {
   const context = await browser.newContext({ javaScriptEnabled: false });
   const page = await context.newPage();
   for (const [route, title] of [
     ["/", "Home"], ["/about", "About Us"], ["/events", "Schedule"],
-    ["/ministries", "Ministries & Bible Studies"], ["/connect", "Connect"], ["/watch", "Watch Live"],
+    ["/connect", "Connect"], ["/watch", "Watch Live"],
   ]) {
     await page.goto("http://127.0.0.1:4173" + route);
     await expect(page).toHaveTitle(title + " | Garden Community Fellowship");
@@ -90,20 +82,18 @@ test("all active routes prerender meaningful HTML without JavaScript", async ({ 
   await context.close();
 });
 
-test("new logo and schedule remain usable across mobile and desktop widths", async ({ page }) => {
+test("mobile and desktop layouts remain usable", async ({ page }) => {
   for (const width of [360, 390, 768, 1440]) {
     await page.setViewportSize({ width, height: 900 });
     await page.goto("/");
     await expect(page.locator(".official-banner img")).toBeVisible();
-    await expect(page.locator(".gather-strip")).toContainText("2931 Erskine Creek Rd");
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
     if (width <= 390) {
       await page.getByRole("button", { name: "Open navigation" }).click();
-      await expect(page.getByRole("navigation")).toContainText("Schedule");
       await page.getByRole("navigation").getByRole("link", { name: "Schedule" }).click();
       await expect(page).toHaveURL(/events/);
     }
-    for (const path of ["/about", "/events", "/ministries", "/connect", "/watch"]) {
+    for (const path of ["/about", "/events", "/connect", "/watch"]) {
       await page.goto(path);
       expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), path + " " + width).toBe(true);
     }

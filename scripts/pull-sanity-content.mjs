@@ -31,8 +31,6 @@ export async function pullSanityContent({ projectId = process.env.SANITY_PROJECT
     ...site,
     announcements: mapped["announcements.json"],
     gatherings: mapped["gatherings.json"],
-    ministries: mapped["ministries.json"],
-    participation: mapped["participation.json"],
   });
   // Validate every collection first; never publish a partly synced dataset.
   for (const { file } of Object.values(editableDocuments)) {
@@ -41,7 +39,7 @@ export async function pullSanityContent({ projectId = process.env.SANITY_PROJECT
     await writeFile(temp, `${JSON.stringify(mapped[file], null, 2)}\n`);
     await rename(temp, target);
   }
-  console.log("Verified four published Sanity sections for the website build.");
+  console.log("Verified two published Sanity sections for the website build.");
   return true;
 }
 

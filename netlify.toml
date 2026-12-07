@@ -16,6 +16,10 @@
   to = "/events"
   status = 301
 [[redirects]]
+  from = "/ministries"
+  to = "/events"
+  status = 301
+[[redirects]]
   from = "/get-involved"
   to = "/connect"
   status = 301

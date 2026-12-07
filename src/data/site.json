@@ -15,11 +15,11 @@
   "branding": {
     "banner": {
       "src": "/uploads/gcf-current-logo.webp",
-      "alt": "Garden Community Fellowship oak tree logo over a warm sunrise",
+      "alt": "Garden Community Fellowship tree and green wordmark logo",
       "width": 320,
       "height": 154
     },
-    "bannerAlt": "Garden Community Fellowship oak tree logo over a warm sunrise"
+    "bannerAlt": "Garden Community Fellowship tree and green wordmark logo"
   },
   "connections": [
     {

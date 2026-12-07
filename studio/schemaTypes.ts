@@ -59,33 +59,6 @@ const gathering = defineArrayMember({
   preview: { select: { title: "title", subtitle: "day" } },
 });
 
-const ministry = defineArrayMember({
-  name: "ministry",
-  title: "Ministry",
-  type: "object",
-  fields: [
-    defineField({ name: "name", title: "Ministry name", type: "string", validation: (rule) => rule.required() }),
-    defineField({ name: "category", title: "Category", type: "string", validation: (rule) => rule.required() }),
-    defineField({ name: "description", title: "Description", type: "text", validation: (rule) => rule.required() }),
-    defineField({ name: "symbol", title: "Short display number (for example 01)", type: "string", validation: (rule) => rule.required() }),
-    defineField({ name: "schedule", title: "Schedule (optional)", type: "string" }),
-    photo,
-  ],
-  preview: { select: { title: "name", subtitle: "category" } },
-});
-
-const opportunity = defineArrayMember({
-  name: "opportunity",
-  title: "Bible study or opportunity",
-  type: "object",
-  fields: [
-    defineField({ name: "title", title: "Title", type: "string", validation: (rule) => rule.required() }),
-    defineField({ name: "description", title: "Description", type: "text", validation: (rule) => rule.required() }),
-    defineField({ name: "schedule", title: "Schedule (optional)", type: "string" }),
-  ],
-  preview: { select: { title: "title", subtitle: "schedule" } },
-});
-
 export const schemaTypes = [
   defineType({
     name: "announcementsPage",
@@ -98,19 +71,5 @@ export const schemaTypes = [
     title: "Church Schedule",
     type: "document",
     fields: [defineField({ name: "gatherings", title: "Church gatherings", type: "array", of: [gathering] })],
-  }),
-  defineType({
-    name: "ministriesPage",
-    title: "Ministries",
-    type: "document",
-    fields: [defineField({ name: "ministries", title: "Ministries", type: "array", of: [ministry] })],
-  }),
-  defineType({
-    name: "participationPage",
-    title: "Bible Studies",
-    type: "document",
-    fields: [
-      defineField({ name: "bibleStudies", title: "Bible studies", type: "array", of: [opportunity] }),
-    ],
   }),
 ];
