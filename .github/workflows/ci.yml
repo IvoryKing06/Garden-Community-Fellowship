@@ -22,3 +22,9 @@ jobs:
       - run: npm run build
       - run: npx playwright install --with-deps chromium
       - run: npm test
+      - name: Validate published church Sanity content
+        run: npm run sync:sanity && npm run validate:content
+        env:
+          SANITY_PROJECT_ID: gs8p6s6x
+          SANITY_DATASET: production
+          SANITY_CONTENT_REQUIRED: "true"
