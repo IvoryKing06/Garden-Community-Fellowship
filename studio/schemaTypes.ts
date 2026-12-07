@@ -74,68 +74,6 @@ const ministry = defineArrayMember({
   preview: { select: { title: "name", subtitle: "category" } },
 });
 
-const teamMember = defineArrayMember({
-  name: "teamMember",
-  title: "Team member",
-  type: "object",
-  fields: [
-    defineField({ name: "name", title: "Full name", type: "string", validation: (rule) => rule.required() }),
-    defineField({ name: "role", title: "Church role or title", type: "string", validation: (rule) => rule.required() }),
-    defineField({
-      name: "group",
-      title: "Team group",
-      type: "string",
-      options: { list: ["Pastoral Leadership", "Deacons", "Ministry Leaders", "Church Staff", "Other"] },
-      validation: (rule) => rule.required(),
-    }),
-    defineField({ name: "bio", title: "Short introduction (optional)", type: "text", rows: 4 }),
-    photo,
-    defineField({
-      name: "visibleOnWebsite",
-      title: "Show this person on the website",
-      description: "Leave off until their name, role, and permission to use their photo have been confirmed.",
-      type: "boolean",
-      initialValue: false,
-    }),
-  ],
-  preview: {
-    select: { title: "name", subtitle: "role", media: "image", visible: "visibleOnWebsite" },
-    prepare({ title, subtitle, media, visible }) {
-      return { title: title || "Unnamed team member", subtitle: `${subtitle || "Role pending"} · ${visible ? "Visible" : "Hidden"}`, media };
-    },
-  },
-});
-
-const sermon = defineArrayMember({
-  name: "sermon",
-  title: "Sermon recording",
-  type: "object",
-  fields: [
-    defineField({ name: "title", title: "Sermon title", type: "string", validation: (rule) => rule.required() }),
-    defineField({ name: "recordedOn", title: "Recording date (optional)", type: "date" }),
-    defineField({
-      name: "youtubeUrl",
-      title: "Link to this individual YouTube recording",
-      description: "Use a YouTube watch or youtu.be link, not the church's channel URL.",
-      type: "url",
-      validation: (rule) => rule.required().custom((value) => {
-        if (!value) return true;
-        try {
-          const u = new URL(value);
-          if (u.protocol !== "https:") return "Use HTTPS.";
-          const isWatch = ["www.youtube.com", "youtube.com"].includes(u.hostname) && u.pathname === "/watch" && /^[\w-]{11}$/.test(u.searchParams.get("v") ?? "");
-          const isShort = u.hostname === "youtu.be" && /^\/[\w-]{11}$/.test(u.pathname);
-          return isWatch || isShort || "Use a link to one YouTube recording.";
-        } catch {
-          return "Enter a valid URL.";
-        }
-      }),
-    }),
-    photo,
-  ],
-  preview: { select: { title: "title", subtitle: "recordedOn" } },
-});
-
 const opportunity = defineArrayMember({
   name: "opportunity",
   title: "Bible study or opportunity",
@@ -157,7 +95,7 @@ export const schemaTypes = [
   }),
   defineType({
     name: "gatheringsPage",
-    title: "Services & Events",
+    title: "Church Schedule",
     type: "document",
     fields: [defineField({ name: "gatherings", title: "Church gatherings", type: "array", of: [gathering] })],
   }),
@@ -168,33 +106,11 @@ export const schemaTypes = [
     fields: [defineField({ name: "ministries", title: "Ministries", type: "array", of: [ministry] })],
   }),
   defineType({
-    name: "teamPage",
-    title: "Meet the Team",
-    type: "document",
-    fields: [
-      defineField({
-        name: "team",
-        title: "Church leadership and ministry team",
-        description: "One place to update staff and ministry leaders. Drag to reorder; enable Show on website for approved profiles.",
-        type: "array",
-        of: [teamMember],
-      }),
-    ],
-  }),
-  defineType({
-    name: "sermonsPage",
-    title: "Sermons",
-    type: "document",
-    fields: [defineField({ name: "sermons", title: "Individual sermon recordings", type: "array", of: [sermon] })],
-  }),
-  defineType({
     name: "participationPage",
-    title: "Bible Studies & Involvement",
+    title: "Bible Studies",
     type: "document",
     fields: [
       defineField({ name: "bibleStudies", title: "Bible studies", type: "array", of: [opportunity] }),
-      defineField({ name: "outreach", title: "Outreach", type: "array", of: [opportunity] }),
-      defineField({ name: "volunteerOpportunities", title: "Volunteer opportunities", type: "array", of: [opportunity] }),
     ],
   }),
 ];

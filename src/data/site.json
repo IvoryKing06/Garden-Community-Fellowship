@@ -3,7 +3,6 @@
     "name": "Garden Community Fellowship",
     "email": "gcf.online.studios@gmail.com",
     "youtube": "https://www.youtube.com/@gardencommunityfellowshipg7681",
-    "twitch": "https://www.twitch.tv/rootedgcf",
     "phone": "661-301-2451",
     "mailingAddress": "PO Box 536, Lake Isabella, CA 93240",
     "motto": "A place where people flourish"
@@ -30,18 +29,6 @@
       "status": "verified"
     },
     {
-      "id": "twitch",
-      "name": "Twitch",
-      "url": "https://www.twitch.tv/rootedgcf",
-      "status": "verified"
-    },
-    {
-      "id": "discord",
-      "name": "Discord",
-      "url": "https://discord.gg/xsTmy9rEA",
-      "status": "verified"
-    },
-    {
       "id": "donations",
       "name": "Donations",
       "url": "https://forms.ministryforms.net/viewForm.aspx?formId=1b5ad390-6ef4-402f-868a-594e21f48402&app-redirect=&source=20",
@@ -52,12 +39,6 @@
       "name": "Church email",
       "url": "mailto:gcf.online.studios@gmail.com",
       "status": "verified"
-    },
-    {
-      "id": "spotify",
-      "name": "Spotify podcast",
-      "url": null,
-      "status": "pending"
     }
   ],
   "scheduleNotes": [
