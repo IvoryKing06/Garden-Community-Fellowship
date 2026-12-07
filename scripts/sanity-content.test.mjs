@@ -47,3 +47,16 @@ test("Sanity images require accessible descriptions and capped sizes", () => {
   assert.throws(() => validateImage({ ...image, bytes: 4_000_000 }, "image"), /3 MB/);
   assert.throws(() => validateImage({ ...image, alt: "" }, "image"), /alt/);
 });
+
+test("untouched published list fields are empty instead of blocking a deploy", () => {
+  const docs = structuredClone(seed);
+  const announcements = docs.find((doc) => doc._id === "announcementsPage");
+  delete announcements.announcements;
+  const part = docs.find((doc) => doc._id === "participationPage");
+  part.bibleStudies = null;
+  const result = documentsToEditorial(docs);
+  assert.deepEqual(result["announcements.json"].announcements, []);
+  assert.deepEqual(result["participation.json"].bibleStudies, []);
+  announcements.announcements = "not an array";
+  assert.throws(() => documentsToEditorial(docs), /must be an array/);
+});

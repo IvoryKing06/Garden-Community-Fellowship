@@ -50,6 +50,12 @@ export function documentsToEditorial(documents) {
     if (!document) throw new Error(`Missing required published Sanity document: ${type}`);
     const mapped = {};
     for (const key of config.keys) {
+      // Sanity omits untouched list fields on published singleton documents.
+      // Treat a missing or null field as an empty list, without accepting malformed values.
+      if (document[key] == null) {
+        mapped[key] = [];
+        continue;
+      }
       if (!Array.isArray(document[key])) throw new Error(`Sanity ${type}.${key} must be an array`);
       mapped[key] = document[key].filter((item) => {
         // The former closed meeting is never republished by accident.
