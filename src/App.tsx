@@ -562,7 +562,7 @@ function Contact() {
   return (
     <>
       <PageHead label="Connect" title="Let’s start a conversation.">
-        Have a question about our church, services, or ministries? We’d
+        Have a question about our church or services? We’d
         love to hear from you.
       </PageHead>
       <section className="container contact-layout">

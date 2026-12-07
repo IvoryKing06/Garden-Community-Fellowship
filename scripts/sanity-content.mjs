@@ -18,7 +18,7 @@ export const sanityQuery = `*[_id in ["announcementsPage", "gatheringsPage"]]{
   gatherings[]{..., "id": _key, "image": select(defined(image.asset) => {
     "src": image.asset->url, "alt": image.alt, "width": image.asset->metadata.dimensions.width,
     "height": image.asset->metadata.dimensions.height, "bytes": image.asset->size
-  }, null)},
+  }, null)}
 }`;
 
 const fields = {
