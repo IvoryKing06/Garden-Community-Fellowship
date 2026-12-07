@@ -65,22 +65,19 @@ export function validateImage(asset, label) {
   if (bytes > 3_000_000) throw new Error(`${label} exceeds the 3 MB image limit`);
 }
 export function validateContent(data) {
-  const { church, beliefs, branding, announcements, ministries, gatherings, participation } = data;
+  const { church, beliefs, branding, announcements, gatherings } = data;
   required(church.name, "church.name");
   required(church.email, "church.email");
   if (!Array.isArray(beliefs.statement) || beliefs.statement.length !== 9 || !Array.isArray(beliefs.articles) || beliefs.articles.length !== 19) throw new Error("Approved beliefs must retain the 9 statements and 19 articles for pastoral review");
   validateImage(branding.banner, "branding.banner");
   validateIds(announcements.announcements, "announcements", ["title", "body"]);
   for (const item of announcements.announcements) optionalDate(item.expiresAt, `announcement ${item.id} expiry`);
-  validateIds(ministries.ministries, "ministries", ["name", "category", "description", "symbol"]);
-  for (const item of ministries.ministries) validateImage(item.image, `ministry ${item.id} image`);
   validateIds(gatherings.gatherings, "gatherings", ["title", "day", "time", "description", "category", "recurrence"]);
   for (const item of gatherings.gatherings) {
     if (!["weekly", "monthly", "unconfirmed"].includes(item.recurrence)) throw new Error(`gathering ${item.id} has unsupported recurrence`);
     optionalDate(item.date, `gathering ${item.id} date`);
     validateImage(item.image, `gathering ${item.id} image`);
   }
-  validateIds(participation.bibleStudies, "bibleStudies", ["title", "description"]);
 }
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
@@ -88,9 +85,7 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
     validateContent({
       ...load("src/data/site.json"),
       announcements: load("src/data/editorial/announcements.json"),
-      ministries: load("src/data/editorial/ministries.json"),
       gatherings: load("src/data/editorial/gatherings.json"),
-      participation: load("src/data/editorial/participation.json"),
     });
     console.log("Content schema, links, dates, IDs, and images verified.");
   } catch (error) {

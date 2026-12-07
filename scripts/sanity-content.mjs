@@ -9,11 +9,9 @@ const stableId = (key) => {
 export const editableDocuments = Object.freeze({
   announcementsPage: { file: "announcements.json", keys: ["announcements"] },
   gatheringsPage: { file: "gatherings.json", keys: ["gatherings"] },
-  ministriesPage: { file: "ministries.json", keys: ["ministries"] },
-  participationPage: { file: "participation.json", keys: ["bibleStudies"] },
 });
 
-export const sanityQuery = `*[_id in ["announcementsPage", "gatheringsPage", "ministriesPage", "participationPage"]]{
+export const sanityQuery = `*[_id in ["announcementsPage", "gatheringsPage"]]{
   _id,
   _type,
   announcements[]{..., "id": _key},
@@ -21,18 +19,11 @@ export const sanityQuery = `*[_id in ["announcementsPage", "gatheringsPage", "mi
     "src": image.asset->url, "alt": image.alt, "width": image.asset->metadata.dimensions.width,
     "height": image.asset->metadata.dimensions.height, "bytes": image.asset->size
   }, null)},
-  ministries[]{..., "id": _key, "image": select(defined(image.asset) => {
-    "src": image.asset->url, "alt": image.alt, "width": image.asset->metadata.dimensions.width,
-    "height": image.asset->metadata.dimensions.height, "bytes": image.asset->size
-  }, null)},
-  bibleStudies[]{..., "id": _key}
 }`;
 
 const fields = {
   announcements: ["title", "body", "expiresAt"],
   gatherings: ["title", "day", "time", "description", "category", "recurrence", "date", "location", "image"],
-  ministries: ["name", "category", "description", "symbol", "schedule", "image"],
-  bibleStudies: ["title", "description", "schedule"],
 };
 
 export function documentsToEditorial(documents) {
@@ -67,7 +58,6 @@ export function documentsToEditorial(documents) {
         for (const field of fields[key]) {
           if (item[field] !== undefined && item[field] !== null) result[field] = item[field];
         }
-        if (key === "bibleStudies" && result.schedule === undefined) result.schedule = null;
         return result;
       });
     }
@@ -79,7 +69,7 @@ export function documentsToEditorial(documents) {
 export function editorialToDocuments(files) {
   const documents = [];
   const documentArrayTypes = {
-    announcements: "announcement", gatherings: "gathering", ministries: "ministry", bibleStudies: "opportunity",
+    announcements: "announcement", gatherings: "gathering",
   };
   for (const [type, config] of Object.entries(editableDocuments)) {
     const content = files[config.file];

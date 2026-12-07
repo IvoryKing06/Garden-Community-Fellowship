@@ -7,15 +7,6 @@ export interface ImageAsset {
   /** Sanity CDN asset byte size, supplied by the content API. */
   bytes?: number;
 }
-export interface Ministry {
-  id: string;
-  name: string;
-  category: string;
-  description: string;
-  symbol: string;
-  schedule?: string | null;
-  image?: ImageAsset | null;
-}
 export interface Gathering {
   id: string;
   title: string;
@@ -35,20 +26,12 @@ export interface Announcement {
   body: string;
   expiresAt?: string | null;
 }
-export interface Opportunity {
-  id: string;
-  title: string;
-  description: string;
-  schedule: string | null;
-}
 export interface SiteContent {
   church: { name: string; email: string; youtube: string; phone: string; mailingAddress: string; motto: string };
   scheduleNotes: { id: string; title: string; description: string }[];
   beliefs: { statement: string[]; articles: { id: string; title: string; paragraphs: string[] }[] };
-  ministries: Ministry[];
   gatherings: Gathering[];
   announcements: Announcement[];
-  bibleStudies: Opportunity[];
   visit: {
     address: string | null;
     sundayServiceTime: string | null;

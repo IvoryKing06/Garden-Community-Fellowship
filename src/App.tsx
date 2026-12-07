@@ -13,11 +13,6 @@ import {
   CalendarDays,
   BookOpen,
   Users,
-  HeartHandshake,
-  Baby,
-  Flower2,
-  Sprout,
-  TreePine,
   MapPin,
   Check,
   ChevronDown,
@@ -33,8 +28,6 @@ import {
   scheduleNotes,
   visit,
   gatherings,
-  ministries,
-  bibleStudies,
   announcements,
 } from "./content";
 import {
@@ -129,19 +122,6 @@ function Header() {
               </div>
             </details>
             <NavLink to="/events">Schedule</NavLink>
-            <details
-              className="nav-group"
-              key={`community-${location.pathname}`}
-            >
-              <summary>
-                Ministries <ChevronDown size={13} />
-              </summary>
-              <div className="nav-dropdown">
-                <NavLink to="/ministries">
-                  Ministries &amp; Bible Studies
-                </NavLink>
-              </div>
-            </details>
             <NavLink to="/connect">Connect</NavLink>
           </nav>
         </div>
@@ -229,7 +209,6 @@ function Home() {
   const mission = beliefs.articles
     .find((a) => a.id === "the-church")
     ?.paragraphs.find((p) => p.startsWith("The purpose of the church"));
-  const recovery = ministries.find((m) => m.id === "recovery");
   return (
     <>
       <section className="welcome-hero">
@@ -294,8 +273,8 @@ function Home() {
                 A place where people flourish. Connect through Sunday worship,
                 Bible studies, and fellowship.
               </p>
-              <Link to="/ministries">
-                Explore ministries <ArrowRight size={14} />
+              <Link to="/connect">
+                Connect with us <ArrowRight size={14} />
               </Link>
             </div>
           </article>
@@ -315,24 +294,6 @@ function Home() {
         className="container home-columns"
         aria-label="Connect this week"
       >
-        <article className="ministry-feature">
-          <div className="feature-heading">
-            <HeartHandshake size={34} strokeWidth={1.3} aria-hidden="true" />
-            <p className="eyebrow">Support &amp; community</p>
-            <h2>{recovery?.name}</h2>
-          </div>
-          <div className="feature-body">
-            <p>{recovery?.description}</p>
-            <p>Make room for connection. We’d love to get to know you.</p>
-            <Link className="text-link" to="/ministries#recovery">
-              Learn about this ministry <ArrowRight size={16} />
-            </Link>
-          </div>
-          <Link className="feature-footer" to="/watch">
-            <Play size={17} aria-hidden="true" /> Watch our livestreams
-            <ArrowRight size={16} />
-          </Link>
-        </article>
         <section className="featured-events" aria-labelledby="upcoming-heading">
           <div className="home-section-heading">
             <h2 id="upcoming-heading">Church Schedule</h2>
@@ -439,7 +400,7 @@ function About() {
           </h2>
           <p>
             Garden Community Fellowship is a church community. We invite you to
-            explore our ministries, join us for Sunday worship, or connect
+            join us for Sunday worship, see our weekly schedule, or connect
             online.
           </p>
           <Button to="/connect">Start a conversation</Button>
@@ -483,99 +444,6 @@ function About() {
           </a>
         </p>
       </section>
-    </>
-  );
-}
-function MinistryIcon({ name }: { name: string }) {
-  const label = name.toLowerCase();
-  if (label.includes("seeds")) return <Baby size={45} strokeWidth={1.4} />;
-  if (label.includes("sprouts")) return <Sprout size={45} strokeWidth={1.4} />;
-  if (label.includes("roots")) return <TreePine size={45} strokeWidth={1.4} />;
-  if (label.includes("women")) return <Flower2 size={45} strokeWidth={1.4} />;
-  if (label.includes("recovery")) return <HeartHandshake size={45} strokeWidth={1.4} />;
-  return <Users size={45} strokeWidth={1.4} />;
-}
-function Ministries() {
-  useEffect(() => {
-    if (location.hash)
-      document.getElementById(location.hash.slice(1))?.scrollIntoView();
-  }, []);
-  return (
-    <>
-      <PageHead
-        label="Ministries & Bible Studies"
-        title="Every season has a place to grow."
-      >
-        From our littlest Seeds to Roots, fellowship, and recovery, discover
-        the ways our church community grows together.
-      </PageHead>
-      <section className="container ministry-showcase">
-        <div className="ministry-intro">
-          <div>
-            <Eyebrow>Find your community</Eyebrow>
-            <h2>Rooted in faith. Growing together.</h2>
-            <p>
-              Little ones, teens, adults, and anyone seeking encouragement—
-              there’s room at the Garden to connect and grow in faith.
-            </p>
-          </div>
-          <Sprout className="ministry-intro-mark" size={178} strokeWidth={0.65} aria-hidden="true" />
-        </div>
-        <div className="ministry-card-grid">
-          {ministries.map((m, i) => (
-            <article id={m.id} className="ministry-card" key={m.id}>
-              <div className="ministry-card-art" aria-hidden="true">
-                {m.image ? (
-                  <img src={m.image.src} alt={m.image.alt} width={m.image.width} height={m.image.height} loading="lazy" />
-                ) : (
-                  <MinistryIcon name={m.name} />
-                )}
-                <span className="ministry-card-number">{String(i + 1).padStart(2, "0")}</span>
-              </div>
-              <div className="ministry-card-copy">
-                <p className="ministry-card-category">{m.category}</p>
-                <h2>{m.name}</h2>
-                <p>{m.description}</p>
-                {m.schedule && (
-                  <p className="ministry-card-schedule"><Clock3 size={15} />{m.schedule}</p>
-                )}
-                <Link className="ministry-card-link" to="/connect">
-                  Ask about {m.name} <ArrowRight size={17} />
-                </Link>
-              </div>
-            </article>
-          ))}
-        </div>
-      </section>
-      <section className="container section ministry-bible-studies">
-        <div className="ministry-section-heading">
-          <div>
-            <Eyebrow>Open the Word</Eyebrow>
-            <h2>Bible Studies</h2>
-          </div>
-          <p>Gather around Scripture, ask questions, and grow in understanding together.</p>
-        </div>
-        {bibleStudies.length ? (
-          <div className="ministry-study-grid">
-            {bibleStudies.map((b) => (
-              <article key={b.id} className="ministry-study-card">
-                <BookOpen size={27} strokeWidth={1.5} aria-hidden="true" />
-                <h3>{b.title}</h3>
-                <p>{b.description}</p>
-                <span className="ministry-study-time">{b.schedule ?? "Schedule pending confirmation."}</span>
-              </article>
-            ))}
-          </div>
-        ) : (
-          <p>
-            Bible study topics, leaders, and schedules are pending confirmation.{" "}
-            <Link className="text-link" to="/connect">
-              Contact the church for current information.
-            </Link>
-          </p>
-        )}
-      </section>
-      <WatchBanner />
     </>
   );
 }
@@ -719,7 +587,7 @@ function Contact() {
           </div>
           <p>
             For service times, gathering locations, accessibility needs, or
-            ministry questions, please contact the church directly.
+            other questions, please contact the church directly.
           </p>
         </article>
         <div className="contact-side">
@@ -783,7 +651,6 @@ export function Site() {
         <Routes>
           <Route path="/" element={<Home />} />
           <Route path="/about" element={<About />} />
-          <Route path="/ministries" element={<Ministries />} />
           <Route path="/events" element={<Events />} />
           <Route path="/watch" element={<Watch />} />
           <Route path="/connect" element={<Contact />} />

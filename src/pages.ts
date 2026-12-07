@@ -1,7 +1,7 @@
 export const pageInfo: Record<string, { title: string; description: string }> = {
   "/": {
     title: "Home",
-    description: "Welcome to Garden Community Fellowship. Explore our schedule, ministries, and ways to connect with our church community.",
+    description: "Welcome to Garden Community Fellowship. Explore our church schedule, Sunday worship, and ways to connect with our community.",
   },
   "/about": {
     title: "About Us",
@@ -10,10 +10,6 @@ export const pageInfo: Record<string, { title: string; description: string }> = 
   "/events": {
     title: "Schedule",
     description: "See Sunday services, weekly Bible studies, Celebrate Recovery, and monthly gatherings at Garden Community Fellowship.",
-  },
-  "/ministries": {
-    title: "Ministries & Bible Studies",
-    description: "Discover Seeds, Sprouts, Roots, women's and men's ministries, Celebrate Recovery, and Bible studies.",
   },
   "/connect": {
     title: "Connect",
