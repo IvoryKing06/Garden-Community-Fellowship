@@ -12,4 +12,4 @@ const documents = editorialToDocuments(files);
 const target = resolve(root, "studio/seed.ndjson");
 await writeFile(target, `${documents.map((document) => JSON.stringify(document)).join("\n")}\n`);
 console.log(`Prepared ${documents.length} Sanity documents in studio/seed.ndjson (gitignored, not imported).`);
-console.log("For a NEW, EMPTY dataset only: review before importing. On the existing church dataset, create Meet the Team directly in Studio; do NOT reimport the seed.");
+console.log("For a NEW, EMPTY dataset only: review before importing. Do NOT reimport this seed into the existing church dataset; preserve all live Sanity edits.");

@@ -34,15 +34,10 @@ import {
   visit,
   gatherings,
   ministries,
-  team,
   bibleStudies,
-  outreach,
   announcements,
 } from "./content";
 import {
-  PlanVisit,
-  GetInvolved,
-  Sermons,
   ConnectionLinks,
   OfficialBanner,
 } from "./PhaseOnePages";
@@ -130,12 +125,10 @@ function Header() {
               </summary>
               <div className="nav-dropdown">
                 <NavLink to="/about">About Us</NavLink>
-                <NavLink to="/team">Meet the Team</NavLink>
                 <Link to="/about#what-we-believe">What We Believe</Link>
               </div>
             </details>
-            <NavLink to="/plan-your-visit">Plan Your Visit</NavLink>
-            <NavLink to="/events">Events &amp; Outreach</NavLink>
+            <NavLink to="/events">Schedule</NavLink>
             <details
               className="nav-group"
               key={`community-${location.pathname}`}
@@ -149,8 +142,6 @@ function Header() {
                 </NavLink>
               </div>
             </details>
-            <NavLink to="/get-involved">Get Involved</NavLink>
-            <NavLink to="/sermons">Sermons</NavLink>
             <NavLink to="/connect">Connect</NavLink>
           </nav>
         </div>
@@ -258,7 +249,7 @@ function Home() {
               root and life is shared, one connection at a time.
             </p>
             <div className="actions">
-              <Button to="/plan-your-visit">Plan Your Visit</Button>
+              <Button to="/events">View Schedule</Button>
               <Link className="button secondary" to="/about">
                 Learn About Us
               </Link>
@@ -309,16 +300,13 @@ function Home() {
             </div>
           </article>
           <article>
-            <HeartHandshake aria-hidden="true" />
+            <MapPin aria-hidden="true" />
             <div>
-              <h2>Get Involved</h2>
-              <p>
-                Interested in serving? Start a conversation with the church
-                about ways to participate.
-              </p>
-              <Link to="/get-involved">
-                Find your next step <ArrowRight size={14} />
-              </Link>
+              <h2>Find Us</h2>
+              <p>{visit.address}</p>
+              <a href={`https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(visit.address ?? "")}`} target="_blank" rel="noopener noreferrer">
+                Get directions <ArrowRight size={14} />
+              </a>
             </div>
           </article>
         </div>
@@ -340,16 +328,16 @@ function Home() {
               Learn about this ministry <ArrowRight size={16} />
             </Link>
           </div>
-          <Link className="feature-footer" to="/sermons">
-            <Play size={17} aria-hidden="true" /> Explore sermons &amp;
-            recordings <ArrowRight size={16} />
+          <Link className="feature-footer" to="/watch">
+            <Play size={17} aria-hidden="true" /> Watch our livestreams
+            <ArrowRight size={16} />
           </Link>
         </article>
         <section className="featured-events" aria-labelledby="upcoming-heading">
           <div className="home-section-heading">
-            <h2 id="upcoming-heading">Upcoming Events</h2>
+            <h2 id="upcoming-heading">Church Schedule</h2>
             <Link to="/events">
-              View All Events <ArrowRight size={14} />
+              View Full Schedule <ArrowRight size={14} />
             </Link>
           </div>
           <p className="schedule-caption">
@@ -395,7 +383,7 @@ function Home() {
               <p>{visit.address}</p>
             </div>
           </div>
-          <Button to="/plan-your-visit">Plan Your Visit</Button>
+          <Button to="/events">View Schedule</Button>
           <p className="sunday-footnote">
             Prayer and Adult Sunday School also meet on Sunday mornings.{" "}
             <Link to="/events">See all service times.</Link>
@@ -455,11 +443,6 @@ function About() {
             online.
           </p>
           <Button to="/connect">Start a conversation</Button>
-          <p className="fine-print">
-            <Link className="text-link" to="/team">
-              Meet the people who serve here <ArrowRight size={16} />
-            </Link>
-          </p>
         </div>
       </section>
       <section
@@ -499,58 +482,6 @@ function About() {
             Email the church <ArrowRight size={16} />
           </a>
         </p>
-      </section>
-    </>
-  );
-}
-function MeetTheTeam() {
-  // Unconfirmed profiles never appear, even when staff are drafting a public document.
-  const people = team.filter((person) => person.visibleOnWebsite);
-  return (
-    <>
-      <PageHead label="Our people" title="Meet the Team.">
-        Get to know the pastors, deacons, staff, and ministry leaders serving
-        our church community. We are rooted together in faith and fellowship.
-      </PageHead>
-      <section className="container section team-section" aria-label="Church leadership team">
-        {people.length ? (
-          <div className="team-grid">
-            {people.map((person) => (
-              <article className="team-card" key={person.id}>
-                {person.image ? (
-                  <img
-                    className="team-portrait"
-                    src={person.image.src}
-                    alt={person.image.alt}
-                    width={person.image.width}
-                    height={person.image.height}
-                    loading="lazy"
-                  />
-                ) : (
-                  <div className="team-portrait team-portrait-placeholder" aria-hidden="true">
-                    <Users size={54} strokeWidth={1} />
-                  </div>
-                )}
-                <div className="team-card-copy">
-                  <Eyebrow>{person.group}</Eyebrow>
-                  <h2>{person.name}</h2>
-                  <p className="team-role">{person.role}</p>
-                  {person.bio && <p className="team-bio">{person.bio}</p>}
-                </div>
-              </article>
-            ))}
-          </div>
-        ) : (
-          <div className="team-empty">
-            <Users size={40} strokeWidth={1.2} aria-hidden="true" />
-            <h2>Getting to know our team</h2>
-            <p>
-              We’re preparing introductions for our church leadership and
-              ministry teams. Please check back as profiles are confirmed.
-            </p>
-            <Button to="/connect">Contact the church</Button>
-          </div>
-        )}
       </section>
     </>
   );
@@ -651,7 +582,7 @@ function Ministries() {
 function Events() {
   return (
     <>
-      <PageHead label="Events & Outreach" title="Good things happen together.">
+      <PageHead label="Weekly & monthly" title="Church Schedule">
         Make space for community. Here’s what’s coming up each week at Garden
         Community Fellowship.
       </PageHead>
@@ -681,24 +612,6 @@ function Events() {
             Ask about the schedule <ArrowRight size={16} />
           </a>
         </aside>
-        <section className="section">
-          <h2>Outreach</h2>
-          {outreach.length ? (
-            outreach.map((o) => (
-              <article key={o.id}>
-                <h3>{o.title}</h3>
-                <p>{o.description}</p>
-              </article>
-            ))
-          ) : (
-            <p>
-              Outreach opportunities and dates are pending confirmation.{" "}
-              <Link className="text-link" to="/get-involved">
-                Explore ways to get involved.
-              </Link>
-            </p>
-          )}
-        </section>
         <div className="info-card upcoming">
           <h3>More to look forward to.</h3>
           <p>
@@ -731,8 +644,8 @@ function Watch() {
   return (
     <>
       <PageHead label="Garden online" title="A connection, wherever you are.">
-        Find our livestreams and videos on YouTube and Twitch. Follow our
-        channels for broadcast updates.
+        Find livestreams and videos on our YouTube channel. Follow the
+        channel for broadcast updates.
       </PageHead>
       <section className="container watch-grid">
         {[
@@ -741,7 +654,6 @@ function Watch() {
             church.youtube,
             "Explore videos and livestreams on our YouTube channel.",
           ],
-          ["Twitch", church.twitch, "Connect with Rooted GCF on Twitch."],
         ].map(([name, url, text]) => (
           <article className="stream-card" key={name}>
             <div className="stream-art">
@@ -782,8 +694,8 @@ function Contact() {
   return (
     <>
       <PageHead label="Connect" title="Let’s start a conversation.">
-        Have a question or planning your first visit? We’d love to hear from
-        you.
+        Have a question about our church, services, or ministries? We’d
+        love to hear from you.
       </PageHead>
       <section className="container contact-layout">
         <article className="contact-card">
@@ -814,7 +726,7 @@ function Contact() {
           <h3>Find us online</h3>
           <ConnectionLinks />
           <div className="visit-note">
-            <h3>Planning a visit?</h3>
+            <h3>Service times &amp; location</h3>
             <p>
               We’ll be happy to help you find current service information and
               directions.
@@ -850,9 +762,6 @@ function Footer() {
             <a href={church.youtube}>
               YouTube <ArrowUpRight size={13} />
             </a>
-            <a href={church.twitch}>
-              Twitch <ArrowUpRight size={13} />
-            </a>
           </div>
         </div>
       </div>
@@ -874,15 +783,11 @@ export function Site() {
         <Routes>
           <Route path="/" element={<Home />} />
           <Route path="/about" element={<About />} />
-          <Route path="/team" element={<MeetTheTeam />} />
           <Route path="/ministries" element={<Ministries />} />
           <Route path="/events" element={<Events />} />
           <Route path="/watch" element={<Watch />} />
           <Route path="/connect" element={<Contact />} />
           <Route path="/contact" element={<Contact />} />
-          <Route path="/plan-your-visit" element={<PlanVisit />} />
-          <Route path="/get-involved" element={<GetInvolved />} />
-          <Route path="/sermons" element={<Sermons />} />
           <Route
             path="*"
             element={

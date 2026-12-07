@@ -1,6 +1,5 @@
 import { createHash } from "node:crypto";
 
-// Sanity's array _key is permanent across reordering, so links remain stable.
 const slug = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const stableId = (key) => {
   if (typeof key !== "string" || !key) throw new Error("Sanity item has no stable _key");
@@ -11,13 +10,10 @@ export const editableDocuments = Object.freeze({
   announcementsPage: { file: "announcements.json", keys: ["announcements"] },
   gatheringsPage: { file: "gatherings.json", keys: ["gatherings"] },
   ministriesPage: { file: "ministries.json", keys: ["ministries"] },
-  // Optional until the church publishes its first approved team directory.
-  teamPage: { file: "team.json", keys: ["team"], optional: true },
-  sermonsPage: { file: "sermons.json", keys: ["sermons"] },
-  participationPage: { file: "participation.json", keys: ["bibleStudies", "outreach", "volunteerOpportunities"] },
+  participationPage: { file: "participation.json", keys: ["bibleStudies"] },
 });
 
-export const sanityQuery = `*[_id in ["announcementsPage", "gatheringsPage", "ministriesPage", "sermonsPage", "participationPage", "teamPage"]]{
+export const sanityQuery = `*[_id in ["announcementsPage", "gatheringsPage", "ministriesPage", "participationPage"]]{
   _id,
   _type,
   announcements[]{..., "id": _key},
@@ -29,28 +25,14 @@ export const sanityQuery = `*[_id in ["announcementsPage", "gatheringsPage", "mi
     "src": image.asset->url, "alt": image.alt, "width": image.asset->metadata.dimensions.width,
     "height": image.asset->metadata.dimensions.height, "bytes": image.asset->size
   }, null)},
-  team[]{..., "id": _key, "image": select(defined(image.asset) => {
-    "src": image.asset->url, "alt": image.alt, "width": image.asset->metadata.dimensions.width,
-    "height": image.asset->metadata.dimensions.height, "bytes": image.asset->size
-  }, null)},
-  sermons[]{..., "id": _key, "image": select(defined(image.asset) => {
-    "src": image.asset->url, "alt": image.alt, "width": image.asset->metadata.dimensions.width,
-    "height": image.asset->metadata.dimensions.height, "bytes": image.asset->size
-  }, null)},
-  bibleStudies[]{..., "id": _key},
-  outreach[]{..., "id": _key},
-  volunteerOpportunities[]{..., "id": _key}
+  bibleStudies[]{..., "id": _key}
 }`;
 
 const fields = {
   announcements: ["title", "body", "expiresAt"],
   gatherings: ["title", "day", "time", "description", "category", "recurrence", "date", "location", "image"],
   ministries: ["name", "category", "description", "symbol", "schedule", "image"],
-  team: ["name", "role", "group", "bio", "image", "visibleOnWebsite"],
-  sermons: ["title", "recordedOn", "youtubeUrl", "image"],
   bibleStudies: ["title", "description", "schedule"],
-  outreach: ["title", "description", "schedule"],
-  volunteerOpportunities: ["title", "description", "schedule"],
 };
 
 export function documentsToEditorial(documents) {
@@ -65,26 +47,18 @@ export function documentsToEditorial(documents) {
   const output = {};
   for (const [type, config] of Object.entries(editableDocuments)) {
     const document = byId.get(type);
-    if (!document) {
-      if (config.optional) {
-        output[config.file] = Object.fromEntries(config.keys.map((key) => [key, []]));
-        continue;
-      }
-      throw new Error(`Missing required published Sanity document: ${type}`);
-    }
+    if (!document) throw new Error(`Missing required published Sanity document: ${type}`);
     const mapped = {};
     for (const key of config.keys) {
-      if (config.optional && document[key] == null) {
-        // Sanity may omit the array field on a newly published, still-empty team page.
+      // Sanity omits untouched list fields on published singleton documents.
+      // Treat a missing or null field as an empty list, without accepting malformed values.
+      if (document[key] == null) {
         mapped[key] = [];
         continue;
       }
       if (!Array.isArray(document[key])) throw new Error(`Sanity ${type}.${key} must be an array`);
-      // A profile requires explicit staff approval before it can reach the public build.
       mapped[key] = document[key].filter((item) => {
-        if (key === "team") return item?.visibleOnWebsite === true;
-        // This former closed meeting was imported with the initial seed. Keep its
-        // retired ID off the public site until staff remove it from live Sanity.
+        // The former closed meeting is never republished by accident.
         if (key === "gatherings") return item?.id !== "step-study";
         return true;
       }).map((item) => {
@@ -93,8 +67,7 @@ export function documentsToEditorial(documents) {
         for (const field of fields[key]) {
           if (item[field] !== undefined && item[field] !== null) result[field] = item[field];
         }
-        if (key === "sermons" && result.recordedOn === undefined) result.recordedOn = null;
-        if (["bibleStudies", "outreach", "volunteerOpportunities"].includes(key) && result.schedule === undefined) result.schedule = null;
+        if (key === "bibleStudies" && result.schedule === undefined) result.schedule = null;
         return result;
       });
     }
@@ -106,8 +79,7 @@ export function documentsToEditorial(documents) {
 export function editorialToDocuments(files) {
   const documents = [];
   const documentArrayTypes = {
-    announcements: "announcement", gatherings: "gathering", ministries: "ministry", team: "teamMember", sermons: "sermon",
-    bibleStudies: "opportunity", outreach: "opportunity", volunteerOpportunities: "opportunity",
+    announcements: "announcement", gatherings: "gathering", ministries: "ministry", bibleStudies: "opportunity",
   };
   for (const [type, config] of Object.entries(editableDocuments)) {
     const content = files[config.file];

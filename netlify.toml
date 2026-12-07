@@ -8,6 +8,22 @@
   to = "/connect"
   status = 301
 [[redirects]]
+  from = "/team"
+  to = "/about"
+  status = 301
+[[redirects]]
+  from = "/plan-your-visit"
+  to = "/events"
+  status = 301
+[[redirects]]
+  from = "/get-involved"
+  to = "/connect"
+  status = 301
+[[redirects]]
+  from = "/sermons"
+  to = "/watch"
+  status = 301
+[[redirects]]
   from = "/*"
   to = "/index.html"
   status = 200
